@@ -5,12 +5,12 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Trips, Attractions, TimelineOverrides])
+@DriftDatabase(tables: [Trips, Attractions, TimelineOverrides, UserSettings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,6 +35,9 @@ class AppDatabase extends _$AppDatabase {
             // `as dynamic` — Drift 2.34 addColumn rejects BoolColumn's
             // GeneratedColumn<bool> against GeneratedColumn<Object>.
             await m.addColumn(trips, trips.isActive as dynamic);
+          }
+          if (from < 7) {
+            await m.createTable(userSettings);
           }
         },
         beforeOpen: (details) async {

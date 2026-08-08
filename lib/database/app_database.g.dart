@@ -1584,6 +1584,341 @@ class TimelineOverridesCompanion extends UpdateCompanion<TimelineOverride> {
   }
 }
 
+class $UserSettingsTable extends UserSettings
+    with TableInfo<$UserSettingsTable, UserSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _notificationsEnabledMeta =
+      const VerificationMeta('notificationsEnabled');
+  @override
+  late final GeneratedColumn<bool> notificationsEnabled = GeneratedColumn<bool>(
+    'notifications_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notifications_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _notificationScopeMeta = const VerificationMeta(
+    'notificationScope',
+  );
+  @override
+  late final GeneratedColumn<String> notificationScope =
+      GeneratedColumn<String>(
+        'notification_scope',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('today'),
+      );
+  static const VerificationMeta _notificationRadiusMetersMeta =
+      const VerificationMeta('notificationRadiusMeters');
+  @override
+  late final GeneratedColumn<int> notificationRadiusMeters =
+      GeneratedColumn<int>(
+        'notification_radius_meters',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(500),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    notificationsEnabled,
+    notificationScope,
+    notificationRadiusMeters,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('notifications_enabled')) {
+      context.handle(
+        _notificationsEnabledMeta,
+        notificationsEnabled.isAcceptableOrUnknown(
+          data['notifications_enabled']!,
+          _notificationsEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notification_scope')) {
+      context.handle(
+        _notificationScopeMeta,
+        notificationScope.isAcceptableOrUnknown(
+          data['notification_scope']!,
+          _notificationScopeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notification_radius_meters')) {
+      context.handle(
+        _notificationRadiusMetersMeta,
+        notificationRadiusMeters.isAcceptableOrUnknown(
+          data['notification_radius_meters']!,
+          _notificationRadiusMetersMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserSetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      notificationsEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notifications_enabled'],
+      )!,
+      notificationScope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notification_scope'],
+      )!,
+      notificationRadiusMeters: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notification_radius_meters'],
+      )!,
+    );
+  }
+
+  @override
+  $UserSettingsTable createAlias(String alias) {
+    return $UserSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class UserSetting extends DataClass implements Insertable<UserSetting> {
+  final int id;
+  final bool notificationsEnabled;
+  final String notificationScope;
+  final int notificationRadiusMeters;
+  const UserSetting({
+    required this.id,
+    required this.notificationsEnabled,
+    required this.notificationScope,
+    required this.notificationRadiusMeters,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
+    map['notification_scope'] = Variable<String>(notificationScope);
+    map['notification_radius_meters'] = Variable<int>(notificationRadiusMeters);
+    return map;
+  }
+
+  UserSettingsCompanion toCompanion(bool nullToAbsent) {
+    return UserSettingsCompanion(
+      id: Value(id),
+      notificationsEnabled: Value(notificationsEnabled),
+      notificationScope: Value(notificationScope),
+      notificationRadiusMeters: Value(notificationRadiusMeters),
+    );
+  }
+
+  factory UserSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserSetting(
+      id: serializer.fromJson<int>(json['id']),
+      notificationsEnabled: serializer.fromJson<bool>(
+        json['notificationsEnabled'],
+      ),
+      notificationScope: serializer.fromJson<String>(json['notificationScope']),
+      notificationRadiusMeters: serializer.fromJson<int>(
+        json['notificationRadiusMeters'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
+      'notificationScope': serializer.toJson<String>(notificationScope),
+      'notificationRadiusMeters': serializer.toJson<int>(
+        notificationRadiusMeters,
+      ),
+    };
+  }
+
+  UserSetting copyWith({
+    int? id,
+    bool? notificationsEnabled,
+    String? notificationScope,
+    int? notificationRadiusMeters,
+  }) => UserSetting(
+    id: id ?? this.id,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    notificationScope: notificationScope ?? this.notificationScope,
+    notificationRadiusMeters:
+        notificationRadiusMeters ?? this.notificationRadiusMeters,
+  );
+  UserSetting copyWithCompanion(UserSettingsCompanion data) {
+    return UserSetting(
+      id: data.id.present ? data.id.value : this.id,
+      notificationsEnabled: data.notificationsEnabled.present
+          ? data.notificationsEnabled.value
+          : this.notificationsEnabled,
+      notificationScope: data.notificationScope.present
+          ? data.notificationScope.value
+          : this.notificationScope,
+      notificationRadiusMeters: data.notificationRadiusMeters.present
+          ? data.notificationRadiusMeters.value
+          : this.notificationRadiusMeters,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserSetting(')
+          ..write('id: $id, ')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('notificationScope: $notificationScope, ')
+          ..write('notificationRadiusMeters: $notificationRadiusMeters')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    notificationsEnabled,
+    notificationScope,
+    notificationRadiusMeters,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserSetting &&
+          other.id == this.id &&
+          other.notificationsEnabled == this.notificationsEnabled &&
+          other.notificationScope == this.notificationScope &&
+          other.notificationRadiusMeters == this.notificationRadiusMeters);
+}
+
+class UserSettingsCompanion extends UpdateCompanion<UserSetting> {
+  final Value<int> id;
+  final Value<bool> notificationsEnabled;
+  final Value<String> notificationScope;
+  final Value<int> notificationRadiusMeters;
+  const UserSettingsCompanion({
+    this.id = const Value.absent(),
+    this.notificationsEnabled = const Value.absent(),
+    this.notificationScope = const Value.absent(),
+    this.notificationRadiusMeters = const Value.absent(),
+  });
+  UserSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    this.notificationsEnabled = const Value.absent(),
+    this.notificationScope = const Value.absent(),
+    this.notificationRadiusMeters = const Value.absent(),
+  });
+  static Insertable<UserSetting> custom({
+    Expression<int>? id,
+    Expression<bool>? notificationsEnabled,
+    Expression<String>? notificationScope,
+    Expression<int>? notificationRadiusMeters,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (notificationsEnabled != null)
+        'notifications_enabled': notificationsEnabled,
+      if (notificationScope != null) 'notification_scope': notificationScope,
+      if (notificationRadiusMeters != null)
+        'notification_radius_meters': notificationRadiusMeters,
+    });
+  }
+
+  UserSettingsCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? notificationsEnabled,
+    Value<String>? notificationScope,
+    Value<int>? notificationRadiusMeters,
+  }) {
+    return UserSettingsCompanion(
+      id: id ?? this.id,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      notificationScope: notificationScope ?? this.notificationScope,
+      notificationRadiusMeters:
+          notificationRadiusMeters ?? this.notificationRadiusMeters,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (notificationsEnabled.present) {
+      map['notifications_enabled'] = Variable<bool>(notificationsEnabled.value);
+    }
+    if (notificationScope.present) {
+      map['notification_scope'] = Variable<String>(notificationScope.value);
+    }
+    if (notificationRadiusMeters.present) {
+      map['notification_radius_meters'] = Variable<int>(
+        notificationRadiusMeters.value,
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('notificationsEnabled: $notificationsEnabled, ')
+          ..write('notificationScope: $notificationScope, ')
+          ..write('notificationRadiusMeters: $notificationRadiusMeters')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1591,6 +1926,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AttractionsTable attractions = $AttractionsTable(this);
   late final $TimelineOverridesTable timelineOverrides =
       $TimelineOverridesTable(this);
+  late final $UserSettingsTable userSettings = $UserSettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1599,6 +1935,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     trips,
     attractions,
     timelineOverrides,
+    userSettings,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2829,6 +3166,187 @@ typedef $$TimelineOverridesTableProcessedTableManager =
       TimelineOverride,
       PrefetchHooks Function({bool attractionId})
     >;
+typedef $$UserSettingsTableCreateCompanionBuilder =
+    UserSettingsCompanion Function({
+      Value<int> id,
+      Value<bool> notificationsEnabled,
+      Value<String> notificationScope,
+      Value<int> notificationRadiusMeters,
+    });
+typedef $$UserSettingsTableUpdateCompanionBuilder =
+    UserSettingsCompanion Function({
+      Value<int> id,
+      Value<bool> notificationsEnabled,
+      Value<String> notificationScope,
+      Value<int> notificationRadiusMeters,
+    });
+
+class $$UserSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserSettingsTable> {
+  $$UserSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notificationsEnabled => $composableBuilder(
+    column: $table.notificationsEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notificationScope => $composableBuilder(
+    column: $table.notificationScope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notificationRadiusMeters => $composableBuilder(
+    column: $table.notificationRadiusMeters,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserSettingsTable> {
+  $$UserSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get notificationsEnabled => $composableBuilder(
+    column: $table.notificationsEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notificationScope => $composableBuilder(
+    column: $table.notificationScope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notificationRadiusMeters => $composableBuilder(
+    column: $table.notificationRadiusMeters,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserSettingsTable> {
+  $$UserSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get notificationsEnabled => $composableBuilder(
+    column: $table.notificationsEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notificationScope => $composableBuilder(
+    column: $table.notificationScope,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notificationRadiusMeters => $composableBuilder(
+    column: $table.notificationRadiusMeters,
+    builder: (column) => column,
+  );
+}
+
+class $$UserSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserSettingsTable,
+          UserSetting,
+          $$UserSettingsTableFilterComposer,
+          $$UserSettingsTableOrderingComposer,
+          $$UserSettingsTableAnnotationComposer,
+          $$UserSettingsTableCreateCompanionBuilder,
+          $$UserSettingsTableUpdateCompanionBuilder,
+          (
+            UserSetting,
+            BaseReferences<_$AppDatabase, $UserSettingsTable, UserSetting>,
+          ),
+          UserSetting,
+          PrefetchHooks Function()
+        > {
+  $$UserSettingsTableTableManager(_$AppDatabase db, $UserSettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> notificationsEnabled = const Value.absent(),
+                Value<String> notificationScope = const Value.absent(),
+                Value<int> notificationRadiusMeters = const Value.absent(),
+              }) => UserSettingsCompanion(
+                id: id,
+                notificationsEnabled: notificationsEnabled,
+                notificationScope: notificationScope,
+                notificationRadiusMeters: notificationRadiusMeters,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> notificationsEnabled = const Value.absent(),
+                Value<String> notificationScope = const Value.absent(),
+                Value<int> notificationRadiusMeters = const Value.absent(),
+              }) => UserSettingsCompanion.insert(
+                id: id,
+                notificationsEnabled: notificationsEnabled,
+                notificationScope: notificationScope,
+                notificationRadiusMeters: notificationRadiusMeters,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserSettingsTable,
+      UserSetting,
+      $$UserSettingsTableFilterComposer,
+      $$UserSettingsTableOrderingComposer,
+      $$UserSettingsTableAnnotationComposer,
+      $$UserSettingsTableCreateCompanionBuilder,
+      $$UserSettingsTableUpdateCompanionBuilder,
+      (
+        UserSetting,
+        BaseReferences<_$AppDatabase, $UserSettingsTable, UserSetting>,
+      ),
+      UserSetting,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2839,4 +3357,6 @@ class $AppDatabaseManager {
       $$AttractionsTableTableManager(_db, _db.attractions);
   $$TimelineOverridesTableTableManager get timelineOverrides =>
       $$TimelineOverridesTableTableManager(_db, _db.timelineOverrides);
+  $$UserSettingsTableTableManager get userSettings =>
+      $$UserSettingsTableTableManager(_db, _db.userSettings);
 }

@@ -94,6 +94,21 @@ class Attractions extends Table {
       )();
 }
 
+/// User preferences — single-row table for app settings.
+/// Starts with GPS notification settings; designed for future columns.
+class UserSettings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  BoolColumn get notificationsEnabled =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get notificationScope =>
+      text().withDefault(const Constant('today'))();
+  IntColumn get notificationRadiusMeters =>
+      integer().withDefault(const Constant(500))();
+
+  @override
+  Set<Column<Object>>? get primaryKey => {id};
+}
+
 /// Stores user manual edits to the timeline. One row per overridden attraction.
 class TimelineOverrides extends Table {
   IntColumn get attractionId => integer().unique().references(
