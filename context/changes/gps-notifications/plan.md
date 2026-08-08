@@ -374,11 +374,11 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [x] 1.1 `dart run build_runner build` succeeds
-- [x] 1.2 `flutter analyze` passes
-- [x] 1.3 `flutter test` — all existing tests pass
-- [x] 1.4 New DAO test: getSettings returns defaults
-- [x] 1.5 New DAO test: updateSettings roundtrip
+- [x] 1.1 `dart run build_runner build` succeeds — 436b387
+- [x] 1.2 `flutter analyze` passes — 436b387
+- [x] 1.3 `flutter test` — all existing tests pass — 436b387
+- [x] 1.4 New DAO test: getSettings returns defaults — 436b387
+- [x] 1.5 New DAO test: updateSettings roundtrip — 436b387
 
 #### Manual
 
@@ -389,10 +389,10 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [ ] 2.1 `flutter analyze` passes
-- [ ] 2.2 All existing tests pass
-- [ ] 2.3 New widget test: SettingsScreen renders with defaults
-- [ ] 2.4 New widget test: changing settings persists via DAO
+- [x] 2.1 `flutter analyze` passes
+- [x] 2.2 All existing tests pass
+- [x] 2.3 New widget test: SettingsScreen renders with defaults
+- [x] 2.4 New widget test: changing settings persists via DAO
 
 #### Manual
 
