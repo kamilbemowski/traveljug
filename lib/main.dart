@@ -11,6 +11,7 @@ import 'database/daos/attraction_dao.dart';
 import 'database/daos/trip_dao.dart';
 import 'screens/trip_list_screen.dart';
 import 'services/android_auto_service.dart';
+import 'services/geofence_service.dart';
 import 'services/timeline_service.dart';
 import 'services/trip_selection_service.dart';
 
@@ -34,6 +35,9 @@ void main() async {
 
   // Warm up the database so DAOs are ready when the first screen loads.
   await getDatabase();
+
+  // Initialize geofence service (no-op on non-Android).
+  await GeofenceService.initialize();
 
   // Initialize Android Auto (no-op on iOS/desktop).
   if (Platform.isAndroid) {

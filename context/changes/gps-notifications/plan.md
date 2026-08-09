@@ -389,10 +389,10 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [x] 2.1 `flutter analyze` passes
-- [x] 2.2 All existing tests pass
-- [x] 2.3 New widget test: SettingsScreen renders with defaults
-- [x] 2.4 New widget test: changing settings persists via DAO
+- [x] 2.1 `flutter analyze` passes — c87532b
+- [x] 2.2 All existing tests pass — c87532b
+- [x] 2.3 New widget test: SettingsScreen renders with defaults — c87532b
+- [x] 2.4 New widget test: changing settings persists via DAO — c87532b
 
 #### Manual
 
@@ -403,11 +403,11 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [ ] 3.1 `flutter pub get` + `flutter build apk --debug` succeeds
-- [ ] 3.2 `flutter analyze` passes
-- [ ] 3.3 All existing tests pass
-- [ ] 3.4 New unit test: GeofenceService.refreshGeofences logic
-- [ ] 3.5 New unit test: notification dedup (same day → not fired twice)
+- [x] 3.1 `flutter pub get` + `flutter build apk --debug` succeeds
+- [x] 3.2 `flutter analyze` passes
+- [x] 3.3 All existing tests pass
+- [x] 3.4 New unit test: GeofenceService.refreshGeofences logic
+- [x] 3.5 New unit test: notification dedup (same day → not fired twice)
 
 #### Manual
 
