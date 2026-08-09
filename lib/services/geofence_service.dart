@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:native_geofence/native_geofence.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../database/app_database.dart';
 import '../database/daos/attraction_dao.dart';
@@ -56,6 +57,26 @@ class GeofenceService {
 
     // Initialize native_geofence plugin.
     await NativeGeofenceManager.instance.initialize();
+  }
+
+  /// Request foreground + background location permissions.
+  /// Returns true only if both are granted.
+  static Future<bool> requestPermissions() async {
+    if (!Platform.isAndroid) return true;
+
+    // Check foreground first.
+    var status = await Permission.location.status;
+    if (status.isDenied) {
+      status = await Permission.location.request();
+    }
+    if (!status.isGranted) return false;
+
+    // Now background.
+    var bgStatus = await Permission.locationAlways.status;
+    if (bgStatus.isDenied) {
+      bgStatus = await Permission.locationAlways.request();
+    }
+    return bgStatus.isGranted;
   }
 
   /// Re-register geofences based on current settings and trip data.

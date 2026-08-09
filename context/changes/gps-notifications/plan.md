@@ -403,11 +403,11 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [x] 3.1 `flutter pub get` + `flutter build apk --debug` succeeds
-- [x] 3.2 `flutter analyze` passes
-- [x] 3.3 All existing tests pass
-- [x] 3.4 New unit test: GeofenceService.refreshGeofences logic
-- [x] 3.5 New unit test: notification dedup (same day → not fired twice)
+- [x] 3.1 — 94dcce1 `flutter pub get` + `flutter build apk --debug` succeeds
+- [x] 3.2 — 94dcce1 `flutter analyze` passes
+- [x] 3.3 — 94dcce1 All existing tests pass
+- [x] 3.4 — 94dcce1 New unit test: GeofenceService.refreshGeofences logic
+- [x] 3.5 — 94dcce1 New unit test: notification dedup (same day → not fired twice)
 
 #### Manual
 
@@ -420,9 +420,9 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [ ] 4.1 `flutter analyze` passes
-- [ ] 4.2 All existing tests pass
-- [ ] 4.3 `flutter build apk --debug` succeeds
+- [x] 4.1 `flutter analyze` passes
+- [x] 4.2 All existing tests pass
+- [x] 4.3 `flutter build apk --debug` succeeds
 
 #### Manual
 

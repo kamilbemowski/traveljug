@@ -3,6 +3,11 @@
     <uses-feature
         android:name="android.software.car.app.library"
         android:required="false" />
+    <!-- S-10: GPS proximity notifications. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="androidx.car.app.MEDIA_TEMPLATES" />
     <application
         android:label="travelapp"
