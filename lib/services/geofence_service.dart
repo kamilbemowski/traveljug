@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:native_geofence/native_geofence.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -57,7 +58,11 @@ class GeofenceService {
         );
 
     // Initialize native_geofence plugin.
-    await NativeGeofenceManager.instance.initialize();
+    try {
+      await NativeGeofenceManager.instance.initialize();
+    } catch (e) {
+      debugPrint('Failed to initialize native_geofence: $e');
+    }
   }
 
   /// Request foreground + background location permissions.

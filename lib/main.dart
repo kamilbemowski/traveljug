@@ -37,7 +37,12 @@ void main() async {
   await getDatabase();
 
   // Initialize geofence service (no-op on non-Android).
-  await GeofenceService.initialize();
+  // Must NOT crash — runs before runApp().
+  try {
+    await GeofenceService.initialize();
+  } catch (e) {
+    debugPrint('GeofenceService.initialize failed: $e');
+  }
 
   // Initialize Android Auto (no-op on iOS/desktop).
   if (Platform.isAndroid) {
