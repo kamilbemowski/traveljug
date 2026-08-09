@@ -420,9 +420,9 @@ system permission prompt. Handle "deny" gracefully — disable the toggle.
 
 #### Automated
 
-- [x] 4.1 `flutter analyze` passes
-- [x] 4.2 All existing tests pass
-- [x] 4.3 `flutter build apk --debug` succeeds
+- [x] 4.1 — cb93cf1 `flutter analyze` passes
+- [x] 4.2 — cb93cf1 All existing tests pass
+- [x] 4.3 — cb93cf1 `flutter build apk --debug` succeeds
 
 #### Manual
 
