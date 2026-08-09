@@ -33,6 +33,7 @@ TravelJug jest dziś kalkulatorem intensywności podróży — oblicza timeline,
 | S-07-bf | edit-delete-null-fields | fix 3 silent-revert bugs: clear-date, clear-location, travel-context null→city drift | S-07 | R1, R2, R3 (impl-review v2) | parked |
 | S-09  | android-auto      | view today's travel plan on car dashboard via Android Auto | S-06, S-07 | shape-notes §Vision | implemented |
 | DEP-01 | dependency-update | update all 30 packages + KGP fix + vulnerability scanner in CI | — | build quality | done |
+| S-10  | gps-notifications | get proximity alerts when near saved attractions | S-08, S-09 | shape-notes §Vision | impl_reviewed |
 
 ## Streams
 
@@ -84,6 +85,21 @@ What's already in place in the codebase as of 2026-08-05 (znane z projektu).
 - **Risk:** Niski — czysta warstwa UI nad istniejącym DAO. Żadnych nowych zależności, żadnych zmian w schemie, żaden wpływ na timeline engine.
 - **Status:** done (v2 review: 3 warnings parked as S-07-bf)
 
+### S-10: GPS Proximity Notifications
+
+- **Outcome:** user gets a local notification when near a saved attraction (500m default, configurable). Works in background/closed. One notification per attraction per day. Settings screen for scope (today/all), radius, and enable/disable.
+- **Change ID:** gps-notifications
+- **PRD refs:** shape-notes §Vision (GPS proximity alerts)
+- **Prerequisites:** S-08 (attractions with coordinates), S-09 (TripSelectionService, isActive flag)
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - ~~Flutter geofencing package~~ → Resolved: `native_geofence` v1.3.1 (MIT, 10.5k/week). Wraps native GeofencingClient/CLLocationManager.
+  - ~~User settings storage~~ → Resolved: new `user_settings` Drift table, single-row pattern.
+  - ~~Background location permissions~~ → Resolved: `ACCESS_FINE_LOCATION` + `ACCESS_BACKGROUND_LOCATION` with explanation dialog.
+- **Risk:** Średni — background geofencing wymaga testów na realnym urządzeniu (emulator nie wyzwala eventów bez Google Maps). Android 15/16 może mieć regresje w killed-state delivery. `ACCESS_BACKGROUND_LOCATION` może opóźnić Play Store review.
+- **Status:** planned (plan: `context/changes/gps-notifications/plan.md`)
+
 ## Backlog Handoff
 
 *(S-10—S-11 zaparkowane. DEP-01 zaplanowany.)*
@@ -95,7 +111,6 @@ What's already in place in the codebase as of 2026-08-05 (znane z projektu).
 ## Parked
 
 - **S-07-bf (null-field silent-revert bugs)** — 3 warningi z impl-review v2: clear-date button cicho cofany przez `Value.absentIfNull`, to samo dla clear-location w edit attraction, travelContext null→city drift. Why parked: niski priorytet, nie dotyka danych, fixy kosmetyczne (usunięcie 3 buttonów + 1 fallback). Review: `context/changes/edit-delete-everything/reviews/impl-review-v2.md`.
-- **S-10 (GPS notifications)** — Why parked: poza scope v2.
 - **S-11 (OpenRouter AI suggestions)** — Why parked: poza scope v2. Wymaga osobnego researchu API.
 - **Cloud sync / multi-device** — Why parked: per PRD §Non-Goals.
 

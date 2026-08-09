@@ -8,6 +8,7 @@ import '../database/app_database.dart';
 import '../database/daos/attraction_dao.dart';
 import '../database/daos/trip_dao.dart';
 import '../database/daos/user_settings_dao.dart';
+import 'timeline_service.dart';
 import 'trip_selection_service.dart';
 
 /// Constants for notification scope values stored in the DB.
@@ -98,16 +99,27 @@ class GeofenceService {
 
     List<Attraction> attractions;
 
+    final trip =
+        await TripSelectionService.resolveForAndroidAuto(tripDao);
+    if (trip == null) return;
+
     if (settings.notificationScope == NotificationScope.trip) {
-      final trip =
-          await TripSelectionService.resolveForAndroidAuto(tripDao);
-      if (trip == null) return;
+      // All attractions in the active trip.
       attractions = await attractionDao.listAttractionsByTrip(trip.id);
     } else {
-      final trip =
-          await TripSelectionService.resolveForAndroidAuto(tripDao);
-      if (trip == null) return;
-      attractions = await attractionDao.listAttractionsByTrip(trip.id);
+      // Today only: compute timeline and filter to today's attractions.
+      if (trip.startDate == null || trip.endDate == null) return;
+      final allAttractions =
+          await attractionDao.listAttractionsByTrip(trip.id);
+      final computed = TimelineService.computeTimeline(trip, allAttractions);
+      final today = DateTime.now();
+      final todayDay = DateTime(today.year, today.month, today.day);
+      final todayPlan = computed.where((day) {
+        final d = day.date;
+        return DateTime(d.year, d.month, d.day) == todayDay;
+      }).firstOrNull;
+      attractions =
+          todayPlan?.slots.map((s) => s.attraction).toList() ?? [];
     }
 
     final withCoords =
@@ -154,7 +166,7 @@ class GeofenceService {
       if (lastDate != null) {
         final lastDay =
             DateTime(lastDate.year, lastDate.month, lastDate.day);
-        if (lastDay == todayDate) return;
+        if (lastDay == todayDate) continue;
       }
 
       _lastNotificationDates[attractionId] = today;

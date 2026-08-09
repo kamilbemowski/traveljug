@@ -2,17 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../database/app_database.dart';
 import '../database/daos/user_settings_dao.dart';
-
-/// Supported notification scopes.
-abstract class NotificationScope {
-  static const String today = 'today';
-  static const String trip = 'trip';
-
-  static String label(String scope) => switch (scope) {
-        trip => 'Whole active trip',
-        _ => 'Today only',
-      };
-}
+import '../services/geofence_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -69,7 +59,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: const Text(
                       'Get alerted when near a planned attraction'),
                   value: _enabled,
-                  onChanged: (v) {
+                  onChanged: (v) async {
+                    if (v) {
+                      final granted =
+                          await GeofenceService.requestPermissions();
+                      if (!mounted) return;
+                      if (!granted) {
+                        _save(enabled: false);
+                        ScaffoldMessenger.of(this.context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Location permission required for GPS notifications'),
+                          ),
+                        );
+                        return;
+                      }
+                    }
                     setState(() => _enabled = v);
                     _save(enabled: v);
                   },
