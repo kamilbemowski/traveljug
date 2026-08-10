@@ -449,13 +449,13 @@ Comprehensive error dialogs, rate-limit detection, loading states, and the full 
 ### Phase 1: OpenRouterService + HTTP Infrastructure
 
 #### Automated
-- [ ] 1.1 `flutter analyze` passes after Phase 1 changes
-- [ ] 1.2 `flutter test test/services/open_router_service_test.dart` — prompt builder, parser, error handling all pass
-- [ ] 1.3 `dart run build_runner build` succeeds (no schema changes yet)
+- [x] 1.1 `flutter analyze` passes after Phase 1 changes
+- [x] 1.2 `flutter test test/services/open_router_service_test.dart` — prompt builder, parser, error handling all pass
+- [x] 1.3 `dart run build_runner build` succeeds (no schema changes yet)
 
 #### Manual
-- [ ] 1.4 `OpenRouterService.suggestForDay` returns valid parsed response with real API key
-- [ ] 1.5 JSON repair handles markdown-fenced, extra text, invalid category, missing field
+- [x] 1.4 `OpenRouterService.suggestForDay` returns valid parsed response with real API key
+- [x] 1.5 JSON repair handles markdown-fenced, extra text, invalid category, missing field
 
 ### Phase 2: Database — description field
 

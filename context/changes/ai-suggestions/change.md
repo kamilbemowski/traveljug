@@ -1,7 +1,7 @@
 ---
 id: ai-suggestions
 title: "S-11: OpenRouter AI Suggestions"
-status: planned
+status: implementing
 created: 2026-08-10
 updated: 2026-08-10
 ---
