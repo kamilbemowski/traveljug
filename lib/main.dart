@@ -12,6 +12,7 @@ import 'database/daos/trip_dao.dart';
 import 'screens/trip_list_screen.dart';
 import 'services/android_auto_service.dart';
 import 'services/geofence_service.dart';
+import 'services/open_router_service.dart';
 import 'services/timeline_service.dart';
 import 'services/trip_selection_service.dart';
 
@@ -45,6 +46,15 @@ void main() async {
     if (!kCrashlyticsDisabled) {
       FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
     }
+  }
+
+  // Warn if OpenRouter API key is missing (AI features will be unavailable).
+  if (kOpenRouterApiKey.isEmpty && !kCrashlyticsDisabled) {
+    FirebaseCrashlytics.instance.recordError(
+      'OPENROUTER_API_KEY not set — AI suggestions will be unavailable',
+      StackTrace.current,
+      fatal: false,
+    );
   }
 
   // Initialize Android Auto (no-op on iOS/desktop).

@@ -86,6 +86,10 @@ class Attractions extends Table {
   /// the attraction. Nullable (only set when coordinates come from Places SDK).
   TextColumn get placeName => text().nullable()();
 
+  /// AI-generated one-line description from OpenRouter suggestions.
+  /// Nullable — manually created attractions and pre-v8 rows have NULL.
+  TextColumn get description => text().nullable()();
+
   /// Foreign key to [Trips] — cascade delete when trip is removed.
   IntColumn get tripId => integer().references(
         Trips,

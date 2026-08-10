@@ -9,6 +9,9 @@ import '../models/timeline_day.dart';
 import 'map_picker_screen.dart';
 import '../services/pace_config.dart';
 import '../widgets/edit_trip_dialog.dart';
+import '../widgets/error_dialogs.dart';
+import '../services/open_router_service.dart';
+import '../services/places_service.dart';
 import '../services/timeline_service.dart';
 
 class TripDetailScreen extends StatefulWidget {
@@ -296,6 +299,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
   }
 
   Widget _buildPlaceholder() {
+    final t = _trip ?? widget.trip;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -305,6 +309,16 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
             Icon(_error!.contains('dates') ? Icons.calendar_today : Icons.place, size: 48, color: Colors.grey),
             const SizedBox(height: 16),
             Text(_error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Colors.grey)),
+            if (_error!.contains('attractions') &&
+                t.startDate != null &&
+                t.endDate != null) ...[
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: () => _suggestForDay(0),
+                icon: const Icon(Icons.auto_awesome),
+                label: const Text('Suggest attractions'),
+              ),
+            ],
           ],
         ),
       ),
@@ -372,6 +386,8 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 onDelete: (slotIdx) => _handleDelete(slotIdx, index),
                 onEdit: (slotIdx) => _handleEditAttraction(index, slotIdx),
                 onReset: () => _handleResetDay(index),
+                onSuggest: () => _suggestForDay(index),
+                onRecalculate: () => _recalculateDay(index),
               );
             },
           ),
@@ -392,6 +408,73 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
     if (result == true) _loadTimeline();
   }
+
+  Future<void> _suggestForDay(int dayIndex) async {
+    final t = _trip;
+    if (t == null) return;
+    final day = _timeline[dayIndex];
+    final existing = day.slots.map((s) => s.attraction).toList();
+    final pace = parsePace(t.pace).config;
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (_) => _AiSuggestionsDialog(
+        tripId: t.id,
+        trip: t,
+        day: day,
+        existingAttractions: existing,
+        pace: pace,
+      ),
+    );
+    if (result == true && mounted) _loadTimeline();
+  }
+
+  Future<void> _recalculateDay(int dayIndex) async {
+    final t = _trip;
+    if (t == null) return;
+    final day = _timeline[dayIndex];
+    if (day.slots.length < 2) return; // nothing to reorder
+
+    try {
+      final pace = parsePace(t.pace).config;
+      final reorderedIds = await getOpenRouterService().recalculateDay(
+        trip: t,
+        day: day,
+        pace: pace,
+      );
+
+      if (!mounted) return;
+
+      // reapplyOverrides sorts overridden items first, then non-overridden
+      // items in original position order. To make AI's order stick, we
+      // must write overrides for ALL attractions in the day.
+      final db = await getDatabase();
+      await db.transaction(() async {
+        final dao = TimelineOverrideDao(db);
+        for (var i = 0; i < reorderedIds.length; i++) {
+          await dao.upsertOverride(reorderedIds[i], dayIndex, i);
+        }
+      });
+
+      if (!mounted) return;
+      _loadTimeline();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Day recalculated')),
+      );
+    } on AiRateLimitException {
+      if (!mounted) return;
+      await showAiErrorDialog(context, AiError.rateLimited);
+    } on AiApiException {
+      if (!mounted) return;
+      await showAiErrorDialog(context, AiError.badResponse);
+    } on AiNetworkException {
+      if (!mounted) return;
+      await showAiErrorDialog(context, AiError.network);
+    } catch (e) {
+      if (!mounted) return;
+      await showAiErrorDialog(context, AiError.badResponse);
+    }
+  }
 }
 
 /// A single day section in the timeline — interactive with intensity bar
@@ -406,6 +489,8 @@ class _DaySection extends StatefulWidget {
   final void Function(int slotIndex) onDelete;
   final void Function(int slotIndex) onEdit;
   final VoidCallback onReset;
+  final VoidCallback? onSuggest;
+  final VoidCallback? onRecalculate;
 
   const _DaySection({
     super.key,
@@ -418,6 +503,8 @@ class _DaySection extends StatefulWidget {
     required this.onDelete,
     required this.onEdit,
     required this.onReset,
+    this.onSuggest,
+    this.onRecalculate,
   });
 
   @override
@@ -473,6 +560,20 @@ class _DaySectionState extends State<_DaySection> {
                   visualDensity: VisualDensity.compact,
                 ),
                 Text('${hours}h ${mins}m', style: TextStyle(color: day.overstuffed ? Colors.red : Colors.grey.shade700, fontWeight: FontWeight.w500)),
+                if (widget.onSuggest != null && day.intensity != DayIntensity.high)
+                  IconButton(
+                    icon: const Icon(Icons.auto_awesome, size: 20),
+                    tooltip: 'Suggest attractions',
+                    onPressed: widget.onSuggest,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                if (widget.onRecalculate != null && day.slots.length >= 2)
+                  IconButton(
+                    icon: const Icon(Icons.auto_fix_high, size: 20),
+                    tooltip: 'Recalculate day',
+                    onPressed: widget.onRecalculate,
+                    visualDensity: VisualDensity.compact,
+                  ),
               ],
             ),
           ),
@@ -900,5 +1001,244 @@ class _EditAttractionDialogState extends State<_EditAttractionDialog> {
         ElevatedButton(onPressed: _save, child: const Text('Save')),
       ],
     );
+  }
+}
+
+/// Dialog showing AI-suggested attractions for a day, with multi-select
+/// and add-to-trip flow. Coordinates are resolved via Places API after add.
+class _AiSuggestionsDialog extends StatefulWidget {
+  final int tripId;
+  final Trip trip;
+  final TimelineDay day;
+  final List<Attraction> existingAttractions;
+  final PaceConfig pace;
+
+  const _AiSuggestionsDialog({
+    required this.tripId,
+    required this.trip,
+    required this.day,
+    required this.existingAttractions,
+    required this.pace,
+  });
+
+  @override
+  State<_AiSuggestionsDialog> createState() => _AiSuggestionsDialogState();
+}
+
+class _AiSuggestionsDialogState extends State<_AiSuggestionsDialog> {
+  bool _loading = true;
+  AiError? _error;
+  List<SuggestionAttraction> _suggestions = [];
+  final Set<int> _selected = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSuggestions();
+  }
+
+  Future<void> _fetchSuggestions() async {
+    try {
+      final result = await getOpenRouterService().suggestForDay(
+        trip: widget.trip,
+        day: widget.day,
+        existingAttractions: widget.existingAttractions,
+        pace: widget.pace,
+      );
+      if (!mounted) return;
+      setState(() {
+        _suggestions = result.attractions;
+        _loading = false;
+      });
+    } on AiRateLimitException {
+      if (!mounted) return;
+      setState(() { _error = AiError.rateLimited; _loading = false; });
+    } on AiApiException {
+      if (!mounted) return;
+      setState(() { _error = AiError.badResponse; _loading = false; });
+    } on AiNetworkException {
+      if (!mounted) return;
+      setState(() { _error = AiError.network; _loading = false; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _error = AiError.badResponse; _loading = false; });
+    }
+  }
+
+  Future<void> _addSelected() async {
+    if (_selected.isEmpty) return;
+    final db = await getDatabase();
+    final dao = AttractionDao(db);
+
+    // Create all selected attractions first.
+    final created = <int, SuggestionAttraction>{};
+    for (final idx in _selected) {
+      final s = _suggestions[idx];
+      final cat = _parseCategory(s.category);
+      final id = await dao.createAttraction(
+        name: s.name,
+        durationMin: s.estimatedDurationMin,
+        tripId: widget.tripId,
+        category: cat,
+        description: s.reason,
+        placeName: s.placeName,
+      );
+      created[id] = s;
+    }
+
+    // Resolve coordinates in parallel for attractions with placeName.
+    final futures = <Future<void>>[];
+    for (final entry in created.entries) {
+      final attrId = entry.key;
+      final s = entry.value;
+      if (s.placeName != null && s.placeName!.isNotEmpty) {
+        futures.add(() async {
+          final predictions =
+              await getPlacesService().autocomplete(s.placeName!);
+          if (predictions.isEmpty) return;
+          final details =
+              await getPlacesService().details(predictions.first.placeId);
+          if (details == null) return;
+          await dao.updateAttraction(
+            attrId,
+            latitude: details.latitude,
+            longitude: details.longitude,
+            placeName: details.name,
+          );
+        }());
+      }
+    }
+    await Future.wait(futures);
+
+    if (mounted) Navigator.pop(context, true);
+  }
+
+  AttractionCategory _parseCategory(String raw) {
+    try {
+      return AttractionCategory.values.byName(raw.toLowerCase().trim());
+    } on ArgumentError {
+      const aliases = {
+        'museums': AttractionCategory.museum,
+        'restaurants': AttractionCategory.restaurant,
+        'restauracja': AttractionCategory.restaurant,
+        'muzeum': AttractionCategory.museum,
+        'natura': AttractionCategory.nature,
+        'zabytek': AttractionCategory.landmark,
+      };
+      return aliases[raw.toLowerCase().trim()] ?? AttractionCategory.other;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('AI Suggestions'),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: _buildContent(),
+      ),
+      actions: _buildActions(),
+    );
+  }
+
+  Widget _buildContent() {
+    if (_loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text('Asking AI for suggestions...'),
+          ],
+        ),
+      );
+    }
+
+    if (_error != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 40, color: Colors.red),
+            const SizedBox(height: 12),
+            Text(aiErrorInfo(_error!).message, textAlign: TextAlign.center),
+          ],
+        ),
+      );
+    }
+
+    if (_suggestions.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Text('No suggestions found for this day.',
+            textAlign: TextAlign.center),
+      );
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: _suggestions.length,
+      itemBuilder: (context, index) {
+        final s = _suggestions[index];
+        final catLabel =
+            s.category[0].toUpperCase() + s.category.substring(1);
+        return CheckboxListTile(
+          value: _selected.contains(index),
+          onChanged: (v) {
+            setState(() {
+              if (v == true) {
+                _selected.add(index);
+              } else {
+                _selected.remove(index);
+              }
+            });
+          },
+          title: Text(s.name,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(
+              '${s.estimatedDurationMin}min · $catLabel · ${s.priceTier}\n${s.reason}'),
+          controlAffinity: ListTileControlAffinity.leading,
+        );
+      },
+    );
+  }
+
+  List<Widget>? _buildActions() {
+    if (_loading) {
+      return [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'))
+      ];
+    }
+    if (_error != null) {
+      return [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel')),
+        ElevatedButton(
+          onPressed: () {
+            setState(() {
+              _loading = true;
+              _error = null;
+            });
+            _fetchSuggestions();
+          },
+          child: const Text('Retry'),
+        ),
+      ];
+    }
+    return [
+      TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel')),
+      ElevatedButton(
+        onPressed: _selected.isEmpty ? null : _addSelected,
+        child: Text('Add selected (${_selected.length})'),
+      ),
+    ];
   }
 }

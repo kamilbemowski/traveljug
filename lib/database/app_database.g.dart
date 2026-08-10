@@ -787,6 +787,17 @@ class $AttractionsTable extends Attractions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
   @override
   late final GeneratedColumn<int> tripId = GeneratedColumn<int>(
@@ -810,6 +821,7 @@ class $AttractionsTable extends Attractions
     latitude,
     longitude,
     placeName,
+    description,
     tripId,
   ];
   @override
@@ -882,6 +894,15 @@ class $AttractionsTable extends Attractions
         placeName.isAcceptableOrUnknown(data['place_name']!, _placeNameMeta),
       );
     }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
     if (data.containsKey('trip_id')) {
       context.handle(
         _tripIdMeta,
@@ -935,6 +956,10 @@ class $AttractionsTable extends Attractions
         DriftSqlType.string,
         data['${effectivePrefix}place_name'],
       ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
       tripId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}trip_id'],
@@ -976,6 +1001,10 @@ class Attraction extends DataClass implements Insertable<Attraction> {
   /// the attraction. Nullable (only set when coordinates come from Places SDK).
   final String? placeName;
 
+  /// AI-generated one-line description from OpenRouter suggestions.
+  /// Nullable — manually created attractions and pre-v8 rows have NULL.
+  final String? description;
+
   /// Foreign key to [Trips] — cascade delete when trip is removed.
   final int tripId;
   const Attraction({
@@ -988,6 +1017,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
     this.latitude,
     this.longitude,
     this.placeName,
+    this.description,
     required this.tripId,
   });
   @override
@@ -1007,6 +1037,9 @@ class Attraction extends DataClass implements Insertable<Attraction> {
     }
     if (!nullToAbsent || placeName != null) {
       map['place_name'] = Variable<String>(placeName);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
     }
     map['trip_id'] = Variable<int>(tripId);
     return map;
@@ -1029,6 +1062,9 @@ class Attraction extends DataClass implements Insertable<Attraction> {
       placeName: placeName == null && nullToAbsent
           ? const Value.absent()
           : Value(placeName),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
       tripId: Value(tripId),
     );
   }
@@ -1048,6 +1084,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
       placeName: serializer.fromJson<String?>(json['placeName']),
+      description: serializer.fromJson<String?>(json['description']),
       tripId: serializer.fromJson<int>(json['tripId']),
     );
   }
@@ -1064,6 +1101,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
       'placeName': serializer.toJson<String?>(placeName),
+      'description': serializer.toJson<String?>(description),
       'tripId': serializer.toJson<int>(tripId),
     };
   }
@@ -1078,6 +1116,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
     Value<String?> placeName = const Value.absent(),
+    Value<String?> description = const Value.absent(),
     int? tripId,
   }) => Attraction(
     id: id ?? this.id,
@@ -1089,6 +1128,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
     latitude: latitude.present ? latitude.value : this.latitude,
     longitude: longitude.present ? longitude.value : this.longitude,
     placeName: placeName.present ? placeName.value : this.placeName,
+    description: description.present ? description.value : this.description,
     tripId: tripId ?? this.tripId,
   );
   Attraction copyWithCompanion(AttractionsCompanion data) {
@@ -1104,6 +1144,9 @@ class Attraction extends DataClass implements Insertable<Attraction> {
       latitude: data.latitude.present ? data.latitude.value : this.latitude,
       longitude: data.longitude.present ? data.longitude.value : this.longitude,
       placeName: data.placeName.present ? data.placeName.value : this.placeName,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       tripId: data.tripId.present ? data.tripId.value : this.tripId,
     );
   }
@@ -1120,6 +1163,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('placeName: $placeName, ')
+          ..write('description: $description, ')
           ..write('tripId: $tripId')
           ..write(')'))
         .toString();
@@ -1136,6 +1180,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
     latitude,
     longitude,
     placeName,
+    description,
     tripId,
   );
   @override
@@ -1151,6 +1196,7 @@ class Attraction extends DataClass implements Insertable<Attraction> {
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
           other.placeName == this.placeName &&
+          other.description == this.description &&
           other.tripId == this.tripId);
 }
 
@@ -1164,6 +1210,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
   final Value<double?> latitude;
   final Value<double?> longitude;
   final Value<String?> placeName;
+  final Value<String?> description;
   final Value<int> tripId;
   const AttractionsCompanion({
     this.id = const Value.absent(),
@@ -1175,6 +1222,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.placeName = const Value.absent(),
+    this.description = const Value.absent(),
     this.tripId = const Value.absent(),
   });
   AttractionsCompanion.insert({
@@ -1187,6 +1235,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.placeName = const Value.absent(),
+    this.description = const Value.absent(),
     required int tripId,
   }) : name = Value(name),
        durationMin = Value(durationMin),
@@ -1201,6 +1250,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
     Expression<double>? latitude,
     Expression<double>? longitude,
     Expression<String>? placeName,
+    Expression<String>? description,
     Expression<int>? tripId,
   }) {
     return RawValuesInsertable({
@@ -1213,6 +1263,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (placeName != null) 'place_name': placeName,
+      if (description != null) 'description': description,
       if (tripId != null) 'trip_id': tripId,
     });
   }
@@ -1227,6 +1278,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
     Value<double?>? latitude,
     Value<double?>? longitude,
     Value<String?>? placeName,
+    Value<String?>? description,
     Value<int>? tripId,
   }) {
     return AttractionsCompanion(
@@ -1239,6 +1291,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       placeName: placeName ?? this.placeName,
+      description: description ?? this.description,
       tripId: tripId ?? this.tripId,
     );
   }
@@ -1273,6 +1326,9 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
     if (placeName.present) {
       map['place_name'] = Variable<String>(placeName.value);
     }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
     if (tripId.present) {
       map['trip_id'] = Variable<int>(tripId.value);
     }
@@ -1291,6 +1347,7 @@ class AttractionsCompanion extends UpdateCompanion<Attraction> {
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
           ..write('placeName: $placeName, ')
+          ..write('description: $description, ')
           ..write('tripId: $tripId')
           ..write(')'))
         .toString();
@@ -2372,6 +2429,7 @@ typedef $$AttractionsTableCreateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> placeName,
+      Value<String?> description,
       required int tripId,
     });
 typedef $$AttractionsTableUpdateCompanionBuilder =
@@ -2385,6 +2443,7 @@ typedef $$AttractionsTableUpdateCompanionBuilder =
       Value<double?> latitude,
       Value<double?> longitude,
       Value<String?> placeName,
+      Value<String?> description,
       Value<int> tripId,
     });
 
@@ -2482,6 +2541,11 @@ class $$AttractionsTableFilterComposer
 
   ColumnFilters<String> get placeName => $composableBuilder(
     column: $table.placeName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2588,6 +2652,11 @@ class $$AttractionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TripsTableOrderingComposer get tripId {
     final $$TripsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -2649,6 +2718,11 @@ class $$AttractionsTableAnnotationComposer
 
   GeneratedColumn<String> get placeName =>
       $composableBuilder(column: $table.placeName, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   $$TripsTableAnnotationComposer get tripId {
     final $$TripsTableAnnotationComposer composer = $composerBuilder(
@@ -2737,6 +2811,7 @@ class $$AttractionsTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> placeName = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 Value<int> tripId = const Value.absent(),
               }) => AttractionsCompanion(
                 id: id,
@@ -2748,6 +2823,7 @@ class $$AttractionsTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 placeName: placeName,
+                description: description,
                 tripId: tripId,
               ),
           createCompanionCallback:
@@ -2761,6 +2837,7 @@ class $$AttractionsTableTableManager
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> placeName = const Value.absent(),
+                Value<String?> description = const Value.absent(),
                 required int tripId,
               }) => AttractionsCompanion.insert(
                 id: id,
@@ -2772,6 +2849,7 @@ class $$AttractionsTableTableManager
                 latitude: latitude,
                 longitude: longitude,
                 placeName: placeName,
+                description: description,
                 tripId: tripId,
               ),
           withReferenceMapper: (p0) => p0
