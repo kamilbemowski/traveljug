@@ -239,7 +239,6 @@ class OpenRouterService {
       'models': [
         'google/gemma-4-31b-it:free',
         'openai/gpt-oss-20b:free',
-        'nvidia/nemotron-3-ultra-550b-a55b:free',
         'openrouter/free',
       ],
       'messages': [
@@ -249,12 +248,7 @@ class OpenRouterService {
       'temperature': 0.7,
       'max_tokens': 1200,
       'response_format': {
-        'type': 'json_schema',
-        'json_schema': {
-          'name': 'response',
-          'strict': true,
-          'schema': jsonDecode(jsonSchema) as Map<String, dynamic>,
-        },
+        'type': 'json_object',
       },
     };
 
@@ -274,7 +268,9 @@ class OpenRouterService {
     final choices = decoded['choices'] as List<dynamic>;
     final message =
         (choices.first as Map<String, dynamic>)['message'] as Map<String, dynamic>;
-    return message['content'] as String;
+    final content = message['content'] as String? ?? '';
+    debugPrint('OpenRouter: raw content (${content.length} chars): ${content.length > 200 ? content.substring(0, 200) : content}');
+    return content;
   }
 
   /// Extracts and validates JSON from an AI response.
@@ -390,7 +386,10 @@ class OpenRouterService {
         '($freeMin minutes). Each suggestion should have an estimated '
         'visit duration. Prefer attractions that match the travel context '
         'and are near ${trip.destination}. Include a Google-Places-searchable '
-        'placeName for each suggestion.';
+        'placeName for each suggestion.\n'
+        '\n'
+        'Return ONLY a JSON object (no markdown, no extra text) like:\n'
+        '{"attractions":[{"name":"Place Name","category":"museum","estimatedDurationMin":60,"reason":"why visit","priceTier":"cheap","placeName":"Place Name, City"}]}';
   }
 
   String _buildRecalculateContext(

@@ -460,22 +460,22 @@ Comprehensive error dialogs, rate-limit detection, loading states, and the full 
 ### Phase 2: Database — description field
 
 #### Automated
-- [x] 2.1 `flutter analyze` passes after Phase 2 changes
-- [x] 2.2 `dart run build_runner build` regenerates DAO code without errors
-- [x] 2.3 `flutter test test/database/` — all DAO tests pass including description field
-- [x] 2.4 `flutter test test/integration/seed_integration_test.dart` — schema version v8
+- [x] 2.1 `flutter analyze` passes after Phase 2 changes — 2dd4f11
+- [x] 2.2 `dart run build_runner build` regenerates DAO code without errors — 2dd4f11
+- [x] 2.3 `flutter test test/database/` — all DAO tests pass including description field — 2dd4f11
+- [x] 2.4 `flutter test test/integration/seed_integration_test.dart` — schema version v8 — 2dd4f11
 
 #### Manual
-- [x] 2.5 Launch app — no crash (migration applied)
-- [x] 2.6 Attraction with description displays in timeline
+- [x] 2.5 Launch app — no crash (migration applied) — 2dd4f11
+- [x] 2.6 Attraction with description displays in timeline — 2dd4f11
 
 ### Phase 3: AI Suggestions UI
 
 #### Automated
-- [ ] 3.1 `flutter analyze` passes after Phase 3 changes
-- [ ] 3.2 Existing `test/screens/trip_detail_screen_test.dart` tests still pass
-- [ ] 3.3 New widget test: suggestion dialog flow (loading → results → select → add)
-- [ ] 3.4 New widget test: empty state shows suggest button
+- [x] 3.1 `flutter analyze` passes after Phase 3 changes
+- [x] 3.2 Existing `test/screens/trip_detail_screen_test.dart` tests still pass
+- [x] 3.3 New widget test: suggestion dialog flow (loading → results → select → add)
+- [x] 3.4 New widget test: empty state shows suggest button
 
 #### Manual
 - [ ] 3.5 Tap "Suggest" on a day — see AI suggestions — add selected — they appear with coordinates

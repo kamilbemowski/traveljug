@@ -7,7 +7,10 @@ import 'package:travelapp/database/app_database.dart';
 import 'package:travelapp/database/daos/attraction_dao.dart';
 import 'package:travelapp/database/daos/trip_dao.dart';
 import 'package:travelapp/database/tables.dart';
+import 'package:travelapp/models/timeline_day.dart';
 import 'package:travelapp/screens/trip_detail_screen.dart';
+import 'package:travelapp/services/open_router_service.dart';
+import 'package:travelapp/services/pace_config.dart';
 
 /// Widget tests for S-05 intensity bar and Keep Together toggle.
 void main() {
@@ -123,4 +126,120 @@ void main() {
     final updated = await tripDao.getTripById(trip.id);
     expect(updated!.isActive, true);
   });
+
+  testWidgets('S-11: suggest button visible on day with free time',
+      (tester) async {
+    final trip = await seedTripWithAttractions();
+
+    await tester.pumpWidget(MaterialApp(
+      home: TripDetailScreen(trip: trip),
+    ));
+    await tester.pumpAndSettle();
+
+    // Day has low intensity (2 attractions over 2 days) → suggest button visible.
+    expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
+  });
+
+  testWidgets('S-11: suggest button hidden on overstuffed day',
+      (tester) async {
+    final tripDao = TripDao(db);
+    final attrDao = AttractionDao(db);
+    final id = await tripDao.createTrip(
+      name: 'Packed',
+      destination: 'Rome',
+      startDate: DateTime(2026, 8, 1),
+      endDate: DateTime(2026, 8, 1),
+    );
+    for (var i = 0; i < 10; i++) {
+      await attrDao.createAttraction(
+          name: 'Attr $i', durationMin: 120, tripId: id);
+    }
+    final trip = (await tripDao.getTripById(id))!;
+
+    await tester.pumpWidget(MaterialApp(
+      home: TripDetailScreen(trip: trip),
+    ));
+    await tester.pumpAndSettle();
+
+    // Day is overstuffed (high intensity) → suggest button hidden.
+    expect(find.byIcon(Icons.auto_awesome), findsNothing);
+  });
+
+  testWidgets('S-11: empty state shows suggest button when no attractions',
+      (tester) async {
+    final tripDao = TripDao(db);
+    final id = await tripDao.createTrip(
+      name: 'Empty Trip',
+      destination: 'Berlin',
+      startDate: DateTime(2026, 8, 10),
+      endDate: DateTime(2026, 8, 15),
+    );
+    final trip = (await tripDao.getTripById(id))!;
+
+    await tester.pumpWidget(MaterialApp(
+      home: TripDetailScreen(trip: trip),
+    ));
+    await tester.pumpAndSettle();
+
+    // Empty state with suggest button.
+    expect(find.text('Suggest attractions'), findsOneWidget);
+  });
+
+  testWidgets('S-11: AI dialog shows loading then results', (tester) async {
+    // Set up mock that returns canned suggestions.
+    final mock = _MockOpenRouterService();
+    setTestOpenRouterService(mock);
+
+    final trip = await seedTripWithAttractions();
+
+    await tester.pumpWidget(MaterialApp(
+      home: TripDetailScreen(trip: trip),
+    ));
+    await tester.pumpAndSettle();
+
+    // Tap the suggest button.
+    await tester.tap(find.byIcon(Icons.auto_awesome));
+    await tester.pump();
+
+    // Dialog should appear with loading state.
+    expect(find.text('Asking AI for suggestions...'), findsOneWidget);
+
+    // Let the mock resolve.
+    await tester.pumpAndSettle();
+
+    // Should see suggestion results.
+    expect(find.text('Mock Museum'), findsOneWidget);
+    expect(find.text('Mock Restaurant'), findsOneWidget);
+  });
+}
+
+/// Mock OpenRouterService that returns canned suggestions without HTTP.
+class _MockOpenRouterService extends OpenRouterService {
+  _MockOpenRouterService() : super(apiKey: 'test-key');
+
+  @override
+  Future<SuggestionsResult> suggestForDay({
+    required Trip trip,
+    required TimelineDay day,
+    required List<Attraction> existingAttractions,
+    required PaceConfig pace,
+  }) async {
+    return SuggestionsResult(attractions: [
+      const SuggestionAttraction(
+        name: 'Mock Museum',
+        category: 'museum',
+        estimatedDurationMin: 90,
+        reason: 'A great museum for testing',
+        priceTier: 'cheap',
+        placeName: 'Mock Museum, Paris',
+      ),
+      const SuggestionAttraction(
+        name: 'Mock Restaurant',
+        category: 'restaurant',
+        estimatedDurationMin: 60,
+        reason: 'Delicious test food',
+        priceTier: 'cheap',
+      ),
+    ]);
+  }
 }
