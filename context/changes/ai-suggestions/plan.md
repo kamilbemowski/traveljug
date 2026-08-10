@@ -495,10 +495,10 @@ Comprehensive error dialogs, rate-limit detection, loading states, and the full 
 ### Phase 5: Error Handling, Polish & Tests
 
 #### Automated
-- [ ] 5.1 `flutter analyze` passes with no issues
-- [ ] 5.2 All ~110 tests pass (98 existing + ~12 new)
-- [ ] 5.3 `flutter test test/services/open_router_service_test.dart` — all parser and integration cases pass
-- [ ] 5.4 `flutter test test/screens/trip_detail_screen_test.dart` — all widget cases pass
+- [x] 5.1 `flutter analyze` passes with no issues
+- [x] 5.2 All ~129 tests pass (98 existing + ~31 new)
+- [x] 5.3 `flutter test test/services/open_router_service_test.dart` — all parser and integration cases pass
+- [x] 5.4 `flutter test test/screens/trip_detail_screen_test.dart` — all widget cases pass
 
 #### Manual
 - [ ] 5.5 Network off → "Suggest" → informative error dialog → Retry after reconnect → works

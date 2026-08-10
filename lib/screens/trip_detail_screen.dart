@@ -9,6 +9,7 @@ import '../models/timeline_day.dart';
 import 'map_picker_screen.dart';
 import '../services/pace_config.dart';
 import '../widgets/edit_trip_dialog.dart';
+import '../widgets/error_dialogs.dart';
 import '../services/open_router_service.dart';
 import '../services/places_service.dart';
 import '../services/timeline_service.dart';
@@ -462,16 +463,16 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
       );
     } on AiRateLimitException {
       if (!mounted) return;
-      _showError('Daily request limit reached. Try again later.');
+      await showAiErrorDialog(context, AiError.rateLimited);
     } on AiApiException {
       if (!mounted) return;
-      _showError('AI service unavailable. Please try again.');
+      await showAiErrorDialog(context, AiError.badResponse);
     } on AiNetworkException {
       if (!mounted) return;
-      _showError('No internet connection. Check your network and retry.');
+      await showAiErrorDialog(context, AiError.network);
     } catch (e) {
       if (!mounted) return;
-      _showError('Failed to recalculate day. Please try again.');
+      await showAiErrorDialog(context, AiError.badResponse);
     }
   }
 }
@@ -1026,7 +1027,7 @@ class _AiSuggestionsDialog extends StatefulWidget {
 
 class _AiSuggestionsDialogState extends State<_AiSuggestionsDialog> {
   bool _loading = true;
-  String? _error;
+  AiError? _error;
   List<SuggestionAttraction> _suggestions = [];
   final Set<int> _selected = {};
 
@@ -1051,28 +1052,16 @@ class _AiSuggestionsDialogState extends State<_AiSuggestionsDialog> {
       });
     } on AiRateLimitException {
       if (!mounted) return;
-      setState(() {
-        _error = 'Daily request limit reached.\nTry again later.';
-        _loading = false;
-      });
+      setState(() { _error = AiError.rateLimited; _loading = false; });
     } on AiApiException {
       if (!mounted) return;
-      setState(() {
-        _error = 'AI service unavailable.\nPlease try again.';
-        _loading = false;
-      });
+      setState(() { _error = AiError.badResponse; _loading = false; });
     } on AiNetworkException {
       if (!mounted) return;
-      setState(() {
-        _error = 'No internet connection.\nCheck your network and retry.';
-        _loading = false;
-      });
+      setState(() { _error = AiError.network; _loading = false; });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _error = 'Something went wrong.\nPlease try again.';
-        _loading = false;
-      });
+      setState(() { _error = AiError.badResponse; _loading = false; });
     }
   }
 
@@ -1175,7 +1164,7 @@ class _AiSuggestionsDialogState extends State<_AiSuggestionsDialog> {
           children: [
             const Icon(Icons.error_outline, size: 40, color: Colors.red),
             const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center),
+            Text(aiErrorInfo(_error!).message, textAlign: TextAlign.center),
           ],
         ),
       );
