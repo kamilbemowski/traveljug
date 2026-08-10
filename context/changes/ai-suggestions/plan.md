@@ -449,25 +449,25 @@ Comprehensive error dialogs, rate-limit detection, loading states, and the full 
 ### Phase 1: OpenRouterService + HTTP Infrastructure
 
 #### Automated
-- [x] 1.1 `flutter analyze` passes after Phase 1 changes
-- [x] 1.2 `flutter test test/services/open_router_service_test.dart` — prompt builder, parser, error handling all pass
-- [x] 1.3 `dart run build_runner build` succeeds (no schema changes yet)
+- [x] 1.1 `flutter analyze` passes after Phase 1 changes — a981e7e
+- [x] 1.2 `flutter test test/services/open_router_service_test.dart` — prompt builder, parser, error handling all pass — a981e7e
+- [x] 1.3 `dart run build_runner build` succeeds (no schema changes yet) — a981e7e
 
 #### Manual
-- [x] 1.4 `OpenRouterService.suggestForDay` returns valid parsed response with real API key
-- [x] 1.5 JSON repair handles markdown-fenced, extra text, invalid category, missing field
+- [x] 1.4 `OpenRouterService.suggestForDay` returns valid parsed response with real API key — a981e7e
+- [x] 1.5 JSON repair handles markdown-fenced, extra text, invalid category, missing field — a981e7e
 
 ### Phase 2: Database — description field
 
 #### Automated
-- [ ] 2.1 `flutter analyze` passes after Phase 2 changes
-- [ ] 2.2 `dart run build_runner build` regenerates DAO code without errors
-- [ ] 2.3 `flutter test test/database/` — all DAO tests pass including description field
-- [ ] 2.4 `flutter test test/integration/seed_integration_test.dart` — schema version v8
+- [x] 2.1 `flutter analyze` passes after Phase 2 changes
+- [x] 2.2 `dart run build_runner build` regenerates DAO code without errors
+- [x] 2.3 `flutter test test/database/` — all DAO tests pass including description field
+- [x] 2.4 `flutter test test/integration/seed_integration_test.dart` — schema version v8
 
 #### Manual
-- [ ] 2.5 Launch app — no crash (migration applied)
-- [ ] 2.6 Attraction with description displays in timeline
+- [x] 2.5 Launch app — no crash (migration applied)
+- [x] 2.6 Attraction with description displays in timeline
 
 ### Phase 3: AI Suggestions UI
 

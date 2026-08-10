@@ -319,5 +319,21 @@ void main() {
         throwsA(isA<Exception>()),
       );
     });
+
+    test('create with description — description stored and retrieved', () async {
+      final tripId = await tripDao.createTrip(
+        name: 'Desc Trip',
+        destination: 'Berlin',
+      );
+      await attractionDao.createAttraction(
+        name: 'Brandenburg Gate',
+        durationMin: 60,
+        tripId: tripId,
+        description: 'Iconic 18th-century neoclassical monument',
+      );
+      final list = await attractionDao.listAttractionsByTrip(tripId);
+      expect(list.length, 1);
+      expect(list.first.description, 'Iconic 18th-century neoclassical monument');
+    });
   });
 }
