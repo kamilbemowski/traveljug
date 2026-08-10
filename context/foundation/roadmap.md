@@ -3,7 +3,7 @@ project: TravelJug
 version: 2
 status: draft
 created: 2026-08-05
-updated: 2026-08-06
+updated: 2026-08-10
 prd_version: 2
 main_goal: speed
 top_blocker: decisions
@@ -33,7 +33,7 @@ TravelJug jest dziś kalkulatorem intensywności podróży — oblicza timeline,
 | S-07-bf | edit-delete-null-fields | fix 3 silent-revert bugs: clear-date, clear-location, travel-context null→city drift | S-07 | R1, R2, R3 (impl-review v2) | parked |
 | S-09  | android-auto      | view today's travel plan on car dashboard via Android Auto | S-06, S-07 | shape-notes §Vision | implemented |
 | DEP-01 | dependency-update | update all 30 packages + KGP fix + vulnerability scanner in CI | — | build quality | done |
-| S-10  | gps-notifications | get proximity alerts when near saved attractions | S-08, S-09 | shape-notes §Vision | impl_reviewed |
+| S-10  | gps-notifications | get proximity alerts when near saved attractions | S-08, S-09 | shape-notes §Vision | done |
 
 ## Streams
 
@@ -98,7 +98,7 @@ What's already in place in the codebase as of 2026-08-05 (znane z projektu).
   - ~~User settings storage~~ → Resolved: new `user_settings` Drift table, single-row pattern.
   - ~~Background location permissions~~ → Resolved: `ACCESS_FINE_LOCATION` + `ACCESS_BACKGROUND_LOCATION` with explanation dialog.
 - **Risk:** Średni — background geofencing wymaga testów na realnym urządzeniu (emulator nie wyzwala eventów bez Google Maps). Android 15/16 może mieć regresje w killed-state delivery. `ACCESS_BACKGROUND_LOCATION` może opóźnić Play Store review.
-- **Status:** planned (plan: `context/changes/gps-notifications/plan.md`)
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -120,3 +120,4 @@ What's already in place in the codebase as of 2026-08-05 (znane z projektu).
 - **S-07: Edit & Delete Everything** — Pełny CRUD w UI. Edycja tripów i atrakcji, usuwanie z potwierdzeniem, reset dnia. 8 findingów z review załatanych. Commit `e29b066`.
 - **S-08: Map Search** — Wyszukiwanie miejsc na mapie przez autocomplete Google Places SDK. Zweryfikowane na urządzeniu Android. 77 testów, 9 findingów z review załatanych. Commit `e29b066`.
 - **S-09: Android Auto** — Widok dzisiejszego planu podróży na desce rozdzielczej samochodu. flutter_carplay, ListTemplate, isActive flaga. 90 testów. Wymaga Play Store Internal Testing do weryfikacji AA. Commit `938919e`.
+- **S-10: GPS Proximity Notifications** — Powiadomienia lokalne gdy użytkownik jest blisko atrakcji. native_geofence, dedup dzienny, UserSettings z UI, fix R8 ProGuard na release crash. 98 testów. Commit `6971c9d`.
