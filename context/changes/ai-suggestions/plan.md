@@ -484,9 +484,9 @@ Comprehensive error dialogs, rate-limit detection, loading states, and the full 
 ### Phase 4: Day Recalculation
 
 #### Automated
-- [ ] 4.1 `flutter analyze` passes after Phase 4 changes
-- [ ] 4.2 Widget test: recalculate button visibility (≥2 vs 0-1 attractions)
-- [ ] 4.3 Service test: `recalculateDay` parses reordered ID list
+- [x] 4.1 `flutter analyze` passes after Phase 4 changes
+- [x] 4.2 Widget test: recalculate button visibility (≥2 vs 0-1 attractions)
+- [x] 4.3 Service test: `recalculateDay` parses reordered ID list
 
 #### Manual
 - [ ] 4.4 Day with 3+ attractions — tap "Recalculate" — order changes, travel times update

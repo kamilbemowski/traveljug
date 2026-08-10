@@ -211,6 +211,51 @@ void main() {
     expect(find.text('Mock Museum'), findsOneWidget);
     expect(find.text('Mock Restaurant'), findsOneWidget);
   });
+
+  testWidgets('S-11: recalculate button visible with 2+ attractions',
+      (tester) async {
+    final tripDao = TripDao(db);
+    final attrDao = AttractionDao(db);
+    final id = await tripDao.createTrip(
+      name: 'Recalc Test',
+      destination: 'Tokyo',
+      startDate: DateTime(2026, 8, 1),
+      endDate: DateTime(2026, 8, 1),
+    );
+    await attrDao.createAttraction(name: 'A', durationMin: 60, tripId: id);
+    await attrDao.createAttraction(name: 'B', durationMin: 60, tripId: id);
+    final trip = (await tripDao.getTripById(id))!;
+
+    await tester.pumpWidget(MaterialApp(
+      home: TripDetailScreen(trip: trip),
+    ));
+    await tester.pumpAndSettle();
+
+    // 2 attractions → recalculate button visible.
+    expect(find.byIcon(Icons.auto_fix_high), findsOneWidget);
+  });
+
+  testWidgets('S-11: recalculate button hidden with 1 attraction',
+      (tester) async {
+    final tripDao = TripDao(db);
+    final attrDao = AttractionDao(db);
+    final id = await tripDao.createTrip(
+      name: 'Single',
+      destination: 'Osaka',
+      startDate: DateTime(2026, 8, 1),
+      endDate: DateTime(2026, 8, 1),
+    );
+    await attrDao.createAttraction(name: 'Only', durationMin: 60, tripId: id);
+    final trip = (await tripDao.getTripById(id))!;
+
+    await tester.pumpWidget(MaterialApp(
+      home: TripDetailScreen(trip: trip),
+    ));
+    await tester.pumpAndSettle();
+
+    // 1 attraction → recalculate button hidden.
+    expect(find.byIcon(Icons.auto_fix_high), findsNothing);
+  });
 }
 
 /// Mock OpenRouterService that returns canned suggestions without HTTP.

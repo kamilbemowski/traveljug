@@ -386,6 +386,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                 onEdit: (slotIdx) => _handleEditAttraction(index, slotIdx),
                 onReset: () => _handleResetDay(index),
                 onSuggest: () => _suggestForDay(index),
+                onRecalculate: () => _recalculateDay(index),
               );
             },
           ),
@@ -426,6 +427,53 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     );
     if (result == true && mounted) _loadTimeline();
   }
+
+  Future<void> _recalculateDay(int dayIndex) async {
+    final t = _trip;
+    if (t == null) return;
+    final day = _timeline[dayIndex];
+    if (day.slots.length < 2) return; // nothing to reorder
+
+    try {
+      final pace = parsePace(t.pace).config;
+      final reorderedIds = await getOpenRouterService().recalculateDay(
+        trip: t,
+        day: day,
+        pace: pace,
+      );
+
+      if (!mounted) return;
+
+      // reapplyOverrides sorts overridden items first, then non-overridden
+      // items in original position order. To make AI's order stick, we
+      // must write overrides for ALL attractions in the day.
+      final db = await getDatabase();
+      await db.transaction(() async {
+        final dao = TimelineOverrideDao(db);
+        for (var i = 0; i < reorderedIds.length; i++) {
+          await dao.upsertOverride(reorderedIds[i], dayIndex, i);
+        }
+      });
+
+      if (!mounted) return;
+      _loadTimeline();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Day recalculated')),
+      );
+    } on AiRateLimitException {
+      if (!mounted) return;
+      _showError('Daily request limit reached. Try again later.');
+    } on AiApiException {
+      if (!mounted) return;
+      _showError('AI service unavailable. Please try again.');
+    } on AiNetworkException {
+      if (!mounted) return;
+      _showError('No internet connection. Check your network and retry.');
+    } catch (e) {
+      if (!mounted) return;
+      _showError('Failed to recalculate day. Please try again.');
+    }
+  }
 }
 
 /// A single day section in the timeline — interactive with intensity bar
@@ -441,6 +489,7 @@ class _DaySection extends StatefulWidget {
   final void Function(int slotIndex) onEdit;
   final VoidCallback onReset;
   final VoidCallback? onSuggest;
+  final VoidCallback? onRecalculate;
 
   const _DaySection({
     super.key,
@@ -454,6 +503,7 @@ class _DaySection extends StatefulWidget {
     required this.onEdit,
     required this.onReset,
     this.onSuggest,
+    this.onRecalculate,
   });
 
   @override
@@ -514,6 +564,13 @@ class _DaySectionState extends State<_DaySection> {
                     icon: const Icon(Icons.auto_awesome, size: 20),
                     tooltip: 'Suggest attractions',
                     onPressed: widget.onSuggest,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                if (widget.onRecalculate != null && day.slots.length >= 2)
+                  IconButton(
+                    icon: const Icon(Icons.auto_fix_high, size: 20),
+                    tooltip: 'Recalculate day',
+                    onPressed: widget.onRecalculate,
                     visualDensity: VisualDensity.compact,
                   ),
               ],
