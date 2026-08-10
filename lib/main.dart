@@ -40,8 +40,11 @@ void main() async {
   // Must NOT crash — runs before runApp().
   try {
     await GeofenceService.initialize();
-  } catch (e) {
+  } catch (e, stack) {
     debugPrint('GeofenceService.initialize failed: $e');
+    if (!kCrashlyticsDisabled) {
+      FirebaseCrashlytics.instance.recordError(e, stack, fatal: false);
+    }
   }
 
   // Initialize Android Auto (no-op on iOS/desktop).
